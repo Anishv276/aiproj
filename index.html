@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI Threat Analyzer</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0;
+      color: #fff;
+    }
+
+    .card {
+      background: #111;
+      width: 420px;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 1.6rem;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      outline: none;
+      font-size: 1rem;
+      margin-bottom: 15px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      background: #00c6ff;
+      background: linear-gradient(to right, #0072ff, #00c6ff);
+      color: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    button:hover {
+      transform: scale(1.03);
+    }
+
+    .result {
+      margin-top: 25px;
+      display: none;
+      background: #1a1a1a;
+      padding: 15px;
+      border-radius: 12px;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      margin: 8px 0;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 0.85rem;
+    }
+
+    .low {
+      background: #2ecc71;
+      color: #000;
+    }
+
+    .medium {
+      background: #f1c40f;
+      color: #000;
+    }
+
+    .high {
+      background: #e74c3c;
+      color: #fff;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 15px;
+      font-size: 0.8rem;
+      opacity: 0.7;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="card">
+    <h1>AI Threat Analyzer</h1>
+
+    <input
+      type="text"
+      id="urlInput"
+      placeholder="Enter URL (e.g. http://example.com)"
+    />
+
+    <button onclick="analyze()">Analyze Threat</button>
+
+    <div class="result" id="resultBox">
+      <div class="row">
+        <span>Threat Level</span>
+        <span id="threatLevel" class="badge"></span>
+      </div>
+
+      <div class="row">
+        <span>Threat Score</span>
+        <span id="threatScore"></span>
+      </div>
+
+      <div class="row">
+        <span>Confidence</span>
+        <span id="confidence"></span>
+      </div>
+
+      <div class="row">
+        <span>Description</span>
+      </div>
+
+      <div class="row">
+        <span id="description"></span>
+      </div>
+    </div>
+
+    <div class="footer">
+      AI-based Threat Detection System
+    </div>
+  </div>
+
+  <script>
+    async function analyze() {
+      const url = document.getElementById("urlInput").value.trim();
+      if (!url) {
+        alert("Please enter a URL");
+        return;
+      }
+
+      const resultBox = document.getElementById("resultBox");
+      resultBox.style.display = "none";
+
+      try {
+        const response = await fetch("http://127.0.0.1:5000/analyze", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ url })
+        });
+
+        const data = await response.json();
+
+        document.getElementById("threatScore").innerText =
+          data.threat_score + "%";
+
+        document.getElementById("confidence").innerText =
+          (data.confidence * 100).toFixed(0) + "%";
+
+        document.getElementById("description").innerText =
+          data.description;
+
+        const badge = document.getElementById("threatLevel");
+        badge.innerText = data.threat_level;
+
+        badge.className = "badge " + data.threat_level.toLowerCase();
+
+        resultBox.style.display = "block";
+
+      } catch (err) {
+        alert("Failed to connect to backend. Is Flask running?");
+      }
+    }
+  </script>
+
+</body>
+</html>
